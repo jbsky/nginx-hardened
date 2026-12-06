@@ -27,10 +27,20 @@ permissions:
 
 jobs:
   watch:
-    uses: jbsky/hardened-ci/.github/workflows/base-watch.yml@9bfac0397a2848df85244ba3c219ec90d7c1d9d5 # v1.6.0
+    uses: jbsky/hardened-ci/.github/workflows/base-watch.yml@71d5eb7d2ee16e5d1fe8de6bb2ceb07d8ba086c2 # v1.7.1
     permissions:
       contents: write
       actions: write
     with:
       # null sur un run planifie : un booleen type refuse null.
       dry_run: ${{ inputs.dry_run == true }}
+
+  # Une veille planifiee en echec ouvre une issue, fermee au retour au vert.
+  notify:
+    needs: [watch]
+    if: always() && github.ref == 'refs/heads/main'
+    uses: jbsky/hardened-ci/.github/workflows/watch-notify.yml@71d5eb7d2ee16e5d1fe8de6bb2ceb07d8ba086c2 # v1.7.1
+    permissions:
+      issues: write
+    with:
+      result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || 'success' }}
