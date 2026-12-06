@@ -105,15 +105,23 @@ jobs:
       # Le regenerer ici, AVANT le commit, c'est la procedure manuelle
       # ("make build" + "image-manifest.py --generate") jouee par la veille,
       # comme le font deja uptime-kuma-hardened et radicale-hardened.
-      # image-manifest.py vit dans jbsky/hardened-ci -- meme pin que
-      # build-push.yml : si ce pin bouge, celui-ci doit suivre dans le MEME
-      # commit, sinon les deux manifestes divergent en silence.
+      # image-manifest.py vient de jbsky/hardened-ci, a la revision que
+      # build-push.yml epingle : une seule epingle, lue et jamais recopiee.
+      - name: Epingle de hardened-ci, lue dans build-push.yml
+        id: hci
+        if: steps.check.outputs.updated == 'true'
+        run: |
+          set -euo pipefail
+          sha=$(sed -nE 's|^ *uses: jbsky/hardened-ci/\.github/workflows/build-push\.yml@([0-9a-f]{40}).*|\1|p' .github/workflows/build-push.yml)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::epingle hardened-ci illisible dans build-push.yml : '${sha}'"; exit 1; }
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+
       - name: hardened-ci a la ref de build-push.yml
         if: steps.check.outputs.updated == 'true'
         uses: actions/checkout@v7
         with:
           repository: jbsky/hardened-ci
-          ref: 71d5eb7d2ee16e5d1fe8de6bb2ceb07d8ba086c2 # v1.7.1, meme que build-push.yml
+          ref: ${{ steps.hci.outputs.sha }}
           path: .hardened-ci
 
       - name: Reconstruire et regenerer le manifeste
@@ -134,7 +142,17 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add versions.json image.manifest
           git commit -m "chore(deps): bump ${SUMMARY}"
-          git push
+          # Les autres veilles ecrivent aussi sur main : une course est normale.
+          pousse=false
+          for essai in 1 2 3; do
+            if git push; then pousse=true; break; fi
+            echo "push refuse (essai ${essai}) -- rebase sur l'origine"
+            git pull --rebase --autostash
+          done
+          if [ "$pousse" != true ]; then
+            echo "::error::push impossible apres 3 essais"
+            exit 1
+          fi
 
       - name: Trigger build-push
         if: steps.check.outputs.updated == 'true'
