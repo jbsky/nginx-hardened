@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   prune:
-    uses: jbsky/hardened-ci/.github/workflows/registry-cleanup.yml@9bfac0397a2848df85244ba3c219ec90d7c1d9d5 # v1.6.0
+    uses: jbsky/hardened-ci/.github/workflows/registry-cleanup.yml@71d5eb7d2ee16e5d1fe8de6bb2ceb07d8ba086c2 # v1.7.1
     with:
       images: '["nginx-waf-hardened"]'
     secrets:
