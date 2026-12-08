@@ -167,6 +167,19 @@ class CheckTest(unittest.TestCase):
         self.repo.edit("Dockerfile", f"alpine:3.24@{DIGEST} AS prep", f"alpine:3.23@{DIGEST} AS prep")
         self.assertCaught("FROM alpine:3.23 mais versions.json dit .alpine = 3.24")
 
+    def _sans_cle_alpine(self):
+        self.repo.write("versions.json", json.dumps({k: v for k, v in VERSIONS.items() if k != "alpine"}))
+
+    def test_sans_cle_alpine(self):
+        # Une PR Dependabot ne touche que les FROM : elle doit pouvoir passer.
+        self._sans_cle_alpine()
+        self.assertEqual(self.repo.errors(), [])
+
+    def test_sans_cle_deux_alpine_dans_un_dockerfile(self):
+        self._sans_cle_alpine()
+        self.repo.edit("Dockerfile", f"alpine:3.24@{DIGEST} AS prep", f"alpine:3.23@{DIGEST} AS prep")
+        self.assertCaught("plusieurs alpine dans un meme Dockerfile (3.23, 3.24)")
+
     def test_alpine_sans_digest(self):
         self.repo.edit("Dockerfile", f"alpine:3.24@{DIGEST} AS prep", "alpine:3.24 AS prep")
         self.assertCaught("alpine doit etre epinglee tag@sha256")

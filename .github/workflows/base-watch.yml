@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   watch:
-    uses: jbsky/hardened-ci/.github/workflows/base-watch.yml@71d5eb7d2ee16e5d1fe8de6bb2ceb07d8ba086c2 # v1.7.1
+    uses: jbsky/hardened-ci/.github/workflows/base-watch.yml@ab3d9974f316c8124ef7b3ee67cc783aebd74f19 # v1.8.0
     permissions:
       contents: write
       actions: write
@@ -39,7 +39,7 @@ jobs:
   notify:
     needs: [watch]
     if: always() && github.ref == 'refs/heads/main'
-    uses: jbsky/hardened-ci/.github/workflows/watch-notify.yml@71d5eb7d2ee16e5d1fe8de6bb2ceb07d8ba086c2 # v1.7.1
+    uses: jbsky/hardened-ci/.github/workflows/watch-notify.yml@ab3d9974f316c8124ef7b3ee67cc783aebd74f19 # v1.8.0
     permissions:
       issues: write
     with:

@@ -16,7 +16,9 @@ Convention de nommage (cle de versions.json -> ARG du Dockerfile) :
     "json-c_tag"      -> JSON_C_TAG          (tag git amont, ex. json-c-0.19-20260627)
     "c-icap"          -> C_ICAP_VERSION        (- et . deviennent _)
     "alpine"          -> aucun ARG : c'est le tag des lignes `FROM alpine:<tag>@sha256:`
-                         (la base est epinglee par digest, un ARG n'y changerait rien)
+                         (la base est epinglee par digest, un ARG n'y changerait rien).
+                         Cle FACULTATIVE, a ne plus ecrire : sans elle le FROM fait foi,
+                         et une PR Dependabot, qui ne touche que lui, passe seule
     "php"             -> aucun ARG si le Dockerfile a un `FROM php:<tag>@sha256:` : c'est
                          la BRANCHE de cette image de base (8.5), que le tag doit suivre
                          (8.5.11-fpm-alpine). Cle d'image de base = nom d'une image
@@ -303,14 +305,18 @@ def check(root="."):
 
     alpine = versions.get("alpine")
     alpine_froms = [(label, n, ref) for label, _, _, froms in parsed for n, ref in froms if ref.startswith("alpine:")]
+    tags = {}
     for label, n, ref in alpine_froms:
         m = re.match(r"^alpine:([^@]+)@sha256:[0-9a-f]{64}$", ref)
         if not m:
             errors.append(f"{label}:{n} : FROM {ref} -- alpine doit etre epinglee tag@sha256")
-        elif alpine is None:
-            errors.append(f"{label}:{n} : FROM {ref} mais versions.json n'a pas de cle .alpine")
-        elif m.group(1) != alpine:
+            continue
+        tags.setdefault(label, set()).add(m.group(1))
+        if alpine is not None and m.group(1) != alpine:
             errors.append(f"{label}:{n} : FROM alpine:{m.group(1)} mais versions.json dit .alpine = {alpine}")
+    for label, t in tags.items():
+        if len(t) > 1:
+            errors.append(f"{label} : plusieurs alpine dans un meme Dockerfile ({', '.join(sorted(t))})")
     if alpine is not None and not alpine_froms:
         errors.append("versions.json : .alpine mais aucune ligne FROM alpine:<tag>@sha256 (cle morte)")
 
