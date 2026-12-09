@@ -1,5 +1,5 @@
 # image-manifest v3
-# image : nginx-waf-hardened
+# image : docker.io/jbsky/nginx-waf-hardened:latest
 # genere par scripts/image-manifest.py -- ne pas editer a la main
 
 f 0644 0:0 - etc/group

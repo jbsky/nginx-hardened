@@ -1,5 +1,5 @@
 {
-  "nginx": "1.30.8",
+  "nginx": "1.30.9",
   "modsecurity": "3.0.17",
   "owasp-crs": "4.31.0"
 }
