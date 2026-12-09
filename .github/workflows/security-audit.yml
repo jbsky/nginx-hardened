@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   audit:
-    uses: jbsky/hardened-ci/.github/workflows/security-audit.yml@ab3d9974f316c8124ef7b3ee67cc783aebd74f19 # v1.8.0
+    uses: jbsky/hardened-ci/.github/workflows/security-audit.yml@4415b04d2d8f447fc3ef2509a7ccd117dc31eb3f # v1.9.0
     permissions:
       contents: read
       packages: read
