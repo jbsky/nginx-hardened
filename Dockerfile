@@ -403,4 +403,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 
 ENTRYPOINT ["/sbin/tini", "--", "/usr/local/bin/init"]
 CMD ["nginx", "-g", "daemon off;"]
-# cve-rebuild 2026-12-02 CVE-2026-124709 -- paquets Alpine corriges, pris par apk upgrade du stage prep (cve-watch run 46776574871)
+# cve-rebuild 2026-12-18 CVE-2026-124747 -- paquets Alpine corriges, pris par apk upgrade du stage prep (cve-watch run 50286342257)
