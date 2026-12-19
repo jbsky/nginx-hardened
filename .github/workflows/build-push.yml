@@ -37,7 +37,7 @@ permissions:
 
 jobs:
   pipeline:
-    uses: jbsky/hardened-ci/.github/workflows/build-push.yml@4415b04d2d8f447fc3ef2509a7ccd117dc31eb3f # v1.9.0
+    uses: jbsky/hardened-ci/.github/workflows/build-push.yml@1d33c051d453ab629a494f731686981cbf7ba348 # v1.10.0
     permissions:
       contents: write
       packages: write
